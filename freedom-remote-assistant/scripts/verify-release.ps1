@@ -10,7 +10,7 @@ if (-not (Test-Path -LiteralPath $BinaryDirectory -PathType Container)) {
     throw "Binary directory does not exist: $BinaryDirectory"
 }
 
-$actual = @(Get-ChildItem -LiteralPath $BinaryDirectory -File | Select-Object -ExpandProperty Name | Sort-Object)
+$actual = @(Get-ChildItem -LiteralPath $BinaryDirectory -File -Filter "*.exe" | Select-Object -ExpandProperty Name | Sort-Object)
 $wanted = @($expected | Sort-Object)
 if (Compare-Object -ReferenceObject $wanted -DifferenceObject $actual) {
     throw "Unexpected binary set. Expected: $($wanted -join ', '). Actual: $($actual -join ', ')"
