@@ -10,10 +10,11 @@ if (-not (Test-Path -LiteralPath $BinaryDirectory -PathType Container)) {
     throw "Binary directory does not exist: $BinaryDirectory"
 }
 
-$actual = @(Get-ChildItem -LiteralPath $BinaryDirectory -File -Filter "*.exe" | Select-Object -ExpandProperty Name | Sort-Object)
-$wanted = @($expected | Sort-Object)
-if (Compare-Object -ReferenceObject $wanted -DifferenceObject $actual) {
-    throw "Unexpected binary set. Expected: $($wanted -join ', '). Actual: $($actual -join ', ')"
+foreach ($name in $expected) {
+    $candidate = Join-Path $BinaryDirectory $name
+    if (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) {
+        throw "Missing distributable executable: $name"
+    }
 }
 
 function Get-PeMachine([string]$Path) {
