@@ -1,0 +1,34 @@
+name: FRA Windows x64 CI
+
+on:
+  push:
+    branches:
+      - fra/own-core
+    paths:
+      - "freedom-remote-assistant/**"
+      - ".github/workflows/fra-windows.yml"
+  pull_request:
+    paths:
+      - "freedom-remote-assistant/**"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S freedom-remote-assistant -B build/fra -A x64
+      - name: Build
+        run: cmake --build build/fra --config Release
+      - name: Test
+        run: ctest --test-dir build/fra -C Release --output-on-failure
+      - name: Upload bootstrap binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: FRA-bootstrap-windows-x64
+          path: |
+            build/fra/Release/fra-client.exe
+            build/fra/Release/fra-host.exe
+            build/fra/Release/fra-server.exe
+          if-no-files-found: error
