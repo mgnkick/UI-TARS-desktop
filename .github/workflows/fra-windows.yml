@@ -26,16 +26,15 @@ jobs:
       - name: Validate release binaries
         shell: pwsh
         run: ./freedom-remote-assistant/scripts/verify-release.ps1 -BinaryDirectory ./build/fra/Release
-      - name: Stage release binaries
+      - name: Package and calculate SHA-256
         shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path release/fra | Out-Null
-          Copy-Item build/fra/Release/fra-client.exe release/fra/
-          Copy-Item build/fra/Release/fra-host.exe release/fra/
-          Copy-Item build/fra/Release/fra-server.exe release/fra/
-      - name: Upload validated binaries
+        run: ./freedom-remote-assistant/scripts/package-release.ps1 -BinaryDirectory ./build/fra/Release -OutputDirectory ./release -CommitSha "${{ github.sha }}"
+      - name: Upload validated release package
         uses: actions/upload-artifact@v4
         with:
           name: FRA-bootstrap-windows-x64
-          path: release/fra/*.exe
+          path: |
+            release/FRA-bootstrap-windows-x64.zip
+            release/SHA256SUMS.txt
+            release/manifest.json
           if-no-files-found: error
