@@ -17,18 +17,25 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Configure
+      - name: Configure x64
         run: cmake -S freedom-remote-assistant -B build/fra -A x64
-      - name: Build
+      - name: Build Release
         run: cmake --build build/fra --config Release
-      - name: Test
+      - name: Run tests
         run: ctest --test-dir build/fra -C Release --output-on-failure
-      - name: Upload bootstrap binaries
+      - name: Validate release binaries
+        shell: pwsh
+        run: ./freedom-remote-assistant/scripts/verify-release.ps1 -BinaryDirectory ./build/fra/Release
+      - name: Stage release binaries
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release/fra | Out-Null
+          Copy-Item build/fra/Release/fra-client.exe release/fra/
+          Copy-Item build/fra/Release/fra-host.exe release/fra/
+          Copy-Item build/fra/Release/fra-server.exe release/fra/
+      - name: Upload validated binaries
         uses: actions/upload-artifact@v4
         with:
           name: FRA-bootstrap-windows-x64
-          path: |
-            build/fra/Release/fra-client.exe
-            build/fra/Release/fra-host.exe
-            build/fra/Release/fra-server.exe
+          path: release/fra/*.exe
           if-no-files-found: error
